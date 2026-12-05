@@ -1,0 +1,33 @@
+import { Module } from '@nestjs/common';
+import { AppController } from './app.controller.js';
+import { AppService } from './app.service.js';
+
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { TypeOrmModule } from '@nestjs/typeorm';
+
+/**
+ * ConfigModule lee el .env. 
+ * Después, TypeORM usa esos valores para abrir la conexión al arrancar. 
+ * Usamos Number(...) porque el puerto llega como texto y 
+ * synchronize: false porque por ahora solo queremos probar la conexión
+ */
+
+@Module({
+  imports: [ConfigModule.forRoot({ isGlobal: true }),
+
+  TypeOrmModule.forRootAsync({
+    inject: [ConfigService],
+    useFactory: (config: ConfigService) => ({
+      type: 'mysql',
+      host: config.getOrThrow<string>('DB_HOST'),
+      port: Number(config.getOrThrow<string>('DB_PORT')),
+      username: config.getOrThrow<string>('DB_USER'),
+      password: config.getOrThrow<string>('DB_PASSWORD'),
+      database: config.getOrThrow<string>('DB_NAME'),
+      synchronize: false,
+    }),
+  }),],
+  controllers: [AppController],
+  providers: [AppService],
+})
+export class AppModule { }
