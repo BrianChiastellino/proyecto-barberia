@@ -5,6 +5,16 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
     return c > 3 && r && Object.defineProperty(target, key, r), r;
 };
 import { Module } from '@nestjs/common';
+import { HorariosController } from './agenda/horarios.controller.js';
+import { HorariosService } from './agenda/horarios.service.js';
+import { AgendaController } from './agenda/agenda.controller.js';
+import { AgendaService } from './agenda/agenda.service.js';
+import { DisponibilidadController } from './agenda/disponibilidad.controller.js';
+import { DisponibilidadService } from './agenda/disponibilidad.service.js';
+import { SesionController } from './auth/sesion.controller.js';
+import { SesionService } from './auth/sesion.service.js';
+import { ReservasController } from './reservas/reservas.controller.js';
+import { ReservasService } from './reservas/reservas.service.js';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { RegistroController } from './registro/registro.controller.js';
@@ -28,8 +38,8 @@ AppModule = __decorate([
                     synchronize: false,
                 }),
             }),],
-        controllers: [AppController, RegistroController],
-        providers: [AppService, RegistroService],
+        controllers: [AppController, RegistroController, SesionController, DisponibilidadController, ReservasController, AgendaController, HorariosController],
+        providers: [AppService, RegistroService, SesionService, DisponibilidadService, ReservasService, AgendaService, HorariosService],
     })
 ], AppModule);
 export { AppModule };
