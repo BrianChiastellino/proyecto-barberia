@@ -1,0 +1,17 @@
+import { SesionService } from '../auth/sesion.service.js';
+import { ReservasService } from './reservas.service.js';
+export declare class ReservasController {
+    private readonly sesiones;
+    private readonly reservas;
+    constructor(sesiones: SesionService, reservas: ReservasService);
+    listarPropias(autorizacion: string | undefined): Promise<import("./reservas.service.js").ReservaPropia[]>;
+    confirmar(autorizacion: string | undefined, datos: unknown): Promise<{
+        estado: string;
+        inicio: string;
+        fin: string;
+        id: number;
+        barberoId: number;
+        clienteId: number;
+        fecha: string;
+    }>;
+}
