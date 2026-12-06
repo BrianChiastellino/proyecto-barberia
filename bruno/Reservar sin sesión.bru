@@ -1,0 +1,25 @@
+meta {
+  name: Reservar sin sesión
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/reservas
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "barberoId": {{barberoId}},
+    "fecha": "{{fecha}}",
+    "inicio": "{{inicio}}"
+  }
+}
+
+tests {
+  test("Exige una sesión de cliente", function () {
+    expect(res.getStatus()).to.equal(401);
+  });
+}

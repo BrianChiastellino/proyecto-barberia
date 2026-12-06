@@ -1,0 +1,33 @@
+meta {
+  name: Confirmar reserva
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/reservas
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "barberoId": {{barberoId}},
+    "fecha": "{{fecha}}",
+    "inicio": "{{inicio}}"
+  }
+}
+
+tests {
+  test("Confirma el turno elegido", function () {
+    expect(res.getStatus()).to.equal(201);
+    expect(res.getBody().estado).to.equal("confirmada");
+    expect(res.getBody().inicio).to.equal(bru.getEnvVar("inicio"));
+    expect(res.getBody().barberoId).to.equal(Number(bru.getEnvVar("barberoId")));
+    expect(res.getBody().fecha).to.equal(bru.getEnvVar("fecha"));
+  });
+}

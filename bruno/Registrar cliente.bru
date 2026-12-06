@@ -18,3 +18,10 @@ body:json {
     "password": "{{password}}"
   }
 }
+
+tests {
+  test("Crea un cliente nuevo", function () {
+    expect(res.getStatus()).to.equal(201);
+    expect(res.getBody().rol).to.equal("cliente");
+  });
+}

@@ -13,3 +13,12 @@ get {
 params:query {
   fecha: {{fecha}}
 }
+
+tests {
+  test("Consulta la agenda del barbero y la fecha elegidos", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().barberoId).to.equal(Number(bru.getEnvVar("barberoId")));
+    expect(res.getBody().fecha).to.equal(bru.getEnvVar("fecha"));
+    expect(res.getBody().turnos).to.be.an("array");
+  });
+}
