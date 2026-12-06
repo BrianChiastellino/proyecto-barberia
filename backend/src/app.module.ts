@@ -1,4 +1,6 @@
 import { Module } from '@nestjs/common';
+import { DisponibilidadController } from './agenda/disponibilidad.controller.js';
+import { DisponibilidadService } from './agenda/disponibilidad.service.js';
 import { SesionController } from './auth/sesion.controller.js';
 import { SesionService } from './auth/sesion.service.js';
 import { AppController } from './app.controller.js';
@@ -31,7 +33,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
       synchronize: false,
     }),
   }),],
-  controllers: [AppController, RegistroController, SesionController],
-  providers: [AppService, RegistroService, SesionService],
+  controllers: [AppController, RegistroController, SesionController, DisponibilidadController],
+  providers: [AppService, RegistroService, SesionService, DisponibilidadService],
 })
 export class AppModule { }
