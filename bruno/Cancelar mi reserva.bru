@@ -1,0 +1,33 @@
+meta {
+  name: Cancelar mi reserva
+  type: http
+  seq: 12
+}
+
+patch {
+  url: {{baseUrl}}/reservas/{{reservaId}}/cancelar
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+tests {
+  test("La reserva queda cancelada", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody()).to.deep.equal({ id: Number(bru.getEnvVar("reservaId")), estado: "cancelada" });
+  });
+
+  if (res.getStatus() === 200) {
+    const base = bru.getEnvVar("baseUrl");
+    const headers = { Authorization: "Bearer " + bru.getVar("token") };
+    const historial = await bru.sendRequest({ url: base + "/reservas/mis", method: "GET", headers });
+    const reserva = historial.data.find(fila => fila.id === res.getBody().id);
+
+    test("La reserva sigue en Mis reservas con estado cancelada", function () {
+      expect(reserva?.estado).to.equal("cancelada");
+    });
+  }
+}

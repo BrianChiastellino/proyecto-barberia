@@ -4,6 +4,8 @@ import { DataSource } from 'typeorm';
 
 import { calcularDisponibilidad } from './calcular-disponibilidad.js';
 
+import { fechaYHoraLocal } from './hora-local.js';
+
 interface FilaAgenda {
   inicio: number | null;
   fin: number | null;
@@ -11,11 +13,6 @@ interface FilaAgenda {
   reservaInicio: number | null;
   reservaFin: number | null;
 }
-
-const reloj = new Intl.DateTimeFormat('sv-SE', {
-  timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit',
-  hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
-});
 
 function hora(minutos: number): string {
   return [Math.floor(minutos / 60), minutos % 60].map(n => String(n).padStart(2, '0')).join(':');
@@ -43,7 +40,7 @@ export class DisponibilidadService {
       throw new BadRequestException('La fecha indicada no existe.');
     }
 
-    const [hoy, ahora] = reloj.format(new Date()).split(' ');
+    const [hoy, ahora] = fechaYHoraLocal().split(' ');
 
     if (fecha < hoy) {
       throw new BadRequestException('Elegí hoy o una fecha futura.');

@@ -1,0 +1,30 @@
+meta {
+  name: Intentar cancelar reserva ajena
+  type: http
+  seq: 11
+}
+
+patch {
+  url: {{baseUrl}}/reservas/{{reservaId}}/cancelar
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+script:pre-request {
+  const headers = { Authorization: "Bearer " + bru.getVar("token") };
+  const historial = await bru.sendRequest({ method: "GET", url: bru.getEnvVar("baseUrl") + "/reservas/mis", headers });
+
+  if (historial.data.some(fila => fila.id === Number(bru.getEnvVar("reservaId")))) {
+    throw new Error("Esta cuenta es la dueña. Iniciá sesión con el otro cliente para esta prueba.");
+  }
+}
+
+tests {
+  test("La sesión de otro cliente recibe 404", function () {
+    expect(res.getStatus()).to.equal(404);
+  });
+}

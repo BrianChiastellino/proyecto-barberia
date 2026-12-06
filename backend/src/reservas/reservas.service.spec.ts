@@ -48,3 +48,17 @@ describe('Confirmación de reservas', () => {
     expect(transaction).not.toHaveBeenCalled();
   });
 });
+
+describe('Cancelación de reservas', () => {
+
+  it('conserva una reserva confirmada que ya comenzó', async () => {
+    const query = vi.fn().mockResolvedValue([{ estado: 'confirmada', fecha: '2000-01-01', inicio: '10:00' }]);
+    const transaction = (accion: (manager: { query: typeof query }) => unknown) => accion({ query });
+    const servicio = new ReservasService({ transaction } as unknown as DataSource, {} as DisponibilidadService);
+
+    await expect(servicio.cancelar(cliente, '5')).rejects.toMatchObject({ status: 409 });
+
+    expect(query).toHaveBeenCalledTimes(1);
+    expect(query.mock.calls[0][1]).toEqual([5, cliente.id]);
+  });
+});
