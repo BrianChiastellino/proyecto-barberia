@@ -81,6 +81,19 @@ tests {
         expect(reserva).to.include({ barberoId, fecha, inicio, estado: "confirmada", clienteId: clientes[ganador]?.perfil.id });
       });
 
+      const historiales = await Promise.all(clientes.map(cliente => enviar({
+        method: "GET", url: base + "/reservas/mis", headers: cliente.headers
+      })));
+
+      test("Solo el ganador ve la nueva reserva en Mis reservas", function () {
+        expect(ganador).to.be.oneOf([0, 1]);
+        historiales.forEach((historial, indice) => {
+          expect(historial.status).to.equal(200);
+          expect(historial.data.every(fila => fila.clienteId === clientes[indice].perfil.id)).to.equal(true);
+          expect(historial.data.some(fila => fila.id === reserva.id)).to.equal(indice === ganador);
+        });
+      });
+
       const agenda = await enviar({ method: "GET", url: base + "/barberos/" + barberoId + "/disponibilidad?fecha=" + fecha });
 
       test("El turno desapareció de la agenda", function () {

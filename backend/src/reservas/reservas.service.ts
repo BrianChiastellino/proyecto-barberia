@@ -5,6 +5,17 @@ import { DataSource } from 'typeorm';
 import { DisponibilidadService } from '../agenda/disponibilidad.service.js';
 import type { Perfil } from '../auth/sesion.service.js';
 
+export interface ReservaPropia {
+  id: number;
+  barberoId: number;
+  clienteId: number;
+  barbero: string;
+  fecha: string;
+  inicio: string;
+  fin: string;
+  estado: 'confirmada' | 'cancelada';
+}
+
 function minutos(hora: string): number {
   const [horas, minutos] = hora.split(':').map(Number);
 
@@ -18,6 +29,23 @@ export class ReservasService {
     @InjectDataSource() private readonly db: DataSource,
     @Inject(DisponibilidadService) private readonly agenda: DisponibilidadService,
   ) {}
+
+  async listarPropias(cliente: Perfil) {
+    if (cliente.rol !== 'cliente') {
+      throw new ForbiddenException('Solo un cliente puede consultar sus reservas.');
+    }
+
+    return this.db.query<ReservaPropia[]>(`
+      SELECT r.id, r.barbero_id AS barberoId, r.cliente_id AS clienteId,
+             CONCAT(b.nombre, ' ', b.apellido) AS barbero,
+             DATE_FORMAT(r.fecha, '%Y-%m-%d') AS fecha,
+             TIME_FORMAT(SEC_TO_TIME(r.inicio_min * 60), '%H:%i') AS inicio,
+             TIME_FORMAT(SEC_TO_TIME(r.fin_min * 60), '%H:%i') AS fin, r.estado
+      FROM reservas r JOIN usuarios b ON b.id = r.barbero_id
+      WHERE r.cliente_id = ?
+      ORDER BY r.fecha DESC, r.inicio_min DESC, r.id DESC
+    `, [cliente.id]);
+  }
 
   async confirmar(cliente: Perfil, datos: unknown) {
     if (cliente.rol !== 'cliente') {
