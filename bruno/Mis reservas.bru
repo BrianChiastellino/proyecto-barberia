@@ -1,0 +1,31 @@
+meta {
+  name: Mis reservas
+  type: http
+  seq: 10
+}
+
+get {
+  url: {{baseUrl}}/reservas/mis
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+tests {
+  test("Devuelve el historial del cliente autenticado", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody()).to.be.an("array");
+    for (const reserva of res.getBody()) {
+      expect(reserva.estado).to.be.oneOf(["confirmada", "cancelada"]);
+      expect(reserva.fecha).to.match(/^\d{4}-\d{2}-\d{2}$/);
+      expect(reserva).to.have.property("barbero");
+    }
+  });
+}
+
+docs {
+  Enviá Iniciar sesión antes de esta consulta. Un cliente sin reservas recibe una lista vacía.
+}
