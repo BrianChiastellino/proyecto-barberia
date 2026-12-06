@@ -1,0 +1,29 @@
+meta {
+  name: Repetir reserva
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/reservas
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "barberoId": {{barberoId}},
+    "fecha": "{{fecha}}",
+    "inicio": "{{inicio}}"
+  }
+}
+
+tests {
+  test("Rechaza el mismo turno ocupado", function () {
+    expect(res.getStatus()).to.equal(409);
+  });
+}

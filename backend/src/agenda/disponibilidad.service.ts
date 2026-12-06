@@ -26,7 +26,7 @@ export class DisponibilidadService {
 
   constructor(@InjectDataSource() private readonly db: DataSource) {}
 
-  async consultar(id: string, fecha: unknown) {
+  async consultar(id: string, fecha: unknown, conexion: Pick<DataSource, 'query'> = this.db) {
     const barberoId = Number(id);
 
     if (!/^[1-9]\d*$/.test(id) || barberoId > 4294967295) {
@@ -49,7 +49,7 @@ export class DisponibilidadService {
       throw new BadRequestException('Elegí hoy o una fecha futura.');
     }
 
-    const filas = await this.db.query<FilaAgenda[]>(`
+    const filas = await conexion.query<FilaAgenda[]>(`
       SELECT h.inicio_min AS inicio, h.fin_min AS fin, h.duracion_min AS duracion,
              r.inicio_min AS reservaInicio, r.fin_min AS reservaFin
       FROM usuarios u

@@ -1,0 +1,24 @@
+meta {
+  name: Verificar agenda después de reservar
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{baseUrl}}/barberos/{{barberoId}}/disponibilidad?fecha={{fecha}}
+  body: none
+  auth: none
+}
+
+params:query {
+  fecha: {{fecha}}
+}
+
+tests {
+  test("El turno confirmado desapareció de las opciones", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().fecha).to.equal(bru.getEnvVar("fecha"));
+    expect(res.getBody().barberoId).to.equal(Number(bru.getEnvVar("barberoId")));
+    expect(res.getBody().turnos.map(turno => turno.inicio)).not.to.include(bru.getEnvVar("inicio"));
+  });
+}
