@@ -1,0 +1,15 @@
+meta {
+  name: Consultar disponibilidad
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/barberos/{{barberoId}}/disponibilidad?fecha={{fecha}}
+  body: none
+  auth: none
+}
+
+params:query {
+  fecha: {{fecha}}
+}

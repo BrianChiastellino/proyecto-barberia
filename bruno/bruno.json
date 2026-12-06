@@ -1,0 +1,9 @@
+{
+  "version": "1",
+  "name": "Proyecto Barbería",
+  "type": "collection",
+  "ignore": [
+    "node_modules",
+    ".git"
+  ]
+}
