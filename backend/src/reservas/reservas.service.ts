@@ -3,6 +3,7 @@ import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 
 import { DisponibilidadService } from '../agenda/disponibilidad.service.js';
+import { fechaYHoraLocal } from '../agenda/hora-local.js';
 import type { Perfil } from '../auth/sesion.service.js';
 
 export interface ReservaPropia {
@@ -45,6 +46,38 @@ export class ReservasService {
       WHERE r.cliente_id = ?
       ORDER BY r.fecha DESC, r.inicio_min DESC, r.id DESC
     `, [cliente.id]);
+  }
+
+  async cancelar(cliente: Perfil, id: string) {
+    if (cliente.rol !== 'cliente') {
+      throw new ForbiddenException('Solo un cliente puede cancelar sus reservas.');
+    }
+
+    if (!/^[1-9]\d*$/.test(id) || Number(id) > 4294967295) {
+      throw new BadRequestException('Identificador de reserva inválido.');
+    }
+
+    return this.db.transaction(async manager => {
+      const [reserva] = await manager.query<Pick<ReservaPropia, 'estado' | 'fecha' | 'inicio'>[]>(`
+        SELECT estado, DATE_FORMAT(fecha, '%Y-%m-%d') AS fecha,
+               TIME_FORMAT(SEC_TO_TIME(inicio_min * 60), '%H:%i') AS inicio
+        FROM reservas WHERE id = ? AND cliente_id = ? FOR UPDATE
+      `, [Number(id), cliente.id]);
+
+      if (!reserva) {
+        throw new NotFoundException('Reserva no encontrada.');
+      }
+
+      if (reserva.estado === 'confirmada') {
+        if (`${reserva.fecha} ${reserva.inicio}` <= fechaYHoraLocal()) {
+          throw new ConflictException('El turno ya comenzó.');
+        }
+
+        await manager.query("UPDATE reservas SET estado = 'cancelada' WHERE id = ? AND cliente_id = ?", [Number(id), cliente.id]);
+      }
+
+      return { id: Number(id), estado: 'cancelada' };
+    });
   }
 
   async confirmar(cliente: Perfil, datos: unknown) {

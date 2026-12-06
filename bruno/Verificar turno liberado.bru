@@ -1,0 +1,27 @@
+meta {
+  name: Verificar turno liberado
+  type: http
+  seq: 13
+}
+
+get {
+  url: {{baseUrl}}/barberos/{{barberoId}}/disponibilidad?fecha={{fecha}}
+  body: none
+  auth: none
+}
+
+params:query {
+  fecha: {{fecha}}
+}
+
+tests {
+  test("El horario cancelado vuelve a estar disponible", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().turnos.map(turno => turno.inicio)).to.include(bru.getEnvVar("inicio"));
+  });
+}
+
+docs {
+  Usá barberoId, fecha e inicio de la reserva recién cancelada. El turno debe ser futuro,
+  seguir dentro de la jornada y estar libre de otras reservas confirmadas.
+}

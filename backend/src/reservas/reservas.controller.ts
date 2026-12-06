@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Header, Headers, Inject, Post } from '@nestjs/common';
+import { Body, Controller, Get, Header, Headers, Inject, Param, Patch, Post } from '@nestjs/common';
 
 import { SesionService } from '../auth/sesion.service.js';
 import { ReservasService } from './reservas.service.js';
@@ -17,6 +17,13 @@ export class ReservasController {
     const cliente = await this.sesiones.perfil(autorizacion);
 
     return this.reservas.listarPropias(cliente);
+  }
+
+  @Patch(':id/cancelar')
+  async cancelar(@Headers('authorization') autorizacion: string | undefined, @Param('id') id: string) {
+    const cliente = await this.sesiones.perfil(autorizacion);
+
+    return this.reservas.cancelar(cliente, id);
   }
 
   @Post()
