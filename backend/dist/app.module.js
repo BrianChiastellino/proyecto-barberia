@@ -7,6 +7,8 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 import { Module } from '@nestjs/common';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
+import { RegistroController } from './registro/registro.controller.js';
+import { RegistroService } from './registro/registro.service.js';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 let AppModule = class AppModule {
@@ -26,8 +28,8 @@ AppModule = __decorate([
                     synchronize: false,
                 }),
             }),],
-        controllers: [AppController],
-        providers: [AppService],
+        controllers: [AppController, RegistroController],
+        providers: [AppService, RegistroService],
     })
 ], AppModule);
 export { AppModule };
