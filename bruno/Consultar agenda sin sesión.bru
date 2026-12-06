@@ -1,0 +1,21 @@
+meta {
+  name: Consultar agenda sin sesión
+  type: http
+  seq: 16
+}
+
+get {
+  url: {{baseUrl}}/barberos/me/agenda?fecha={{fecha}}
+  body: none
+  auth: none
+}
+
+params:query {
+  fecha: {{fecha}}
+}
+
+tests {
+  test("Consultar agenda sin sesión", function () {
+    expect(res.getStatus()).to.equal(401);
+  });
+}

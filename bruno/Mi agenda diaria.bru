@@ -1,0 +1,34 @@
+meta {
+  name: Mi agenda diaria
+  type: http
+  seq: 14
+}
+
+get {
+  url: {{baseUrl}}/barberos/me/agenda?fecha={{fecha}}
+  body: none
+  auth: bearer
+}
+
+params:query {
+  fecha: {{fecha}}
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+tests {
+  test("Mi agenda diaria", function () {
+    expect(res.getStatus()).to.equal(200);
+    const agenda = res.getBody();
+    expect(agenda.fecha).to.equal(bru.getEnvVar("fecha"));
+    expect(agenda.citas).to.be.an("array");
+    const inicios = agenda.citas.map(cita => cita.inicio);
+    expect(inicios).to.deep.equal(inicios.slice().sort());
+    for (const cita of agenda.citas) {
+      expect(cita.cliente).to.be.a("string").and.not.empty;
+      expect(cita.reservaId).to.be.a("number");
+    }
+  });
+}
