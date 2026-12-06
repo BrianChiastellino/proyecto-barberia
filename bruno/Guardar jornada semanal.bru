@@ -1,0 +1,36 @@
+meta {
+  name: Guardar jornada semanal
+  type: http
+  seq: 18
+}
+
+put {
+  url: {{baseUrl}}/barberos/me/horarios/{{diaSemana}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "inicio": "{{jornadaInicio}}",
+    "fin": "{{jornadaFin}}",
+    "duracion": {{duracionTurno}}
+  }
+}
+
+tests {
+  test("Guardar jornada semanal", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody()).to.deep.equal({ dia: Number(bru.getEnvVar("diaSemana")), inicio: bru.getEnvVar("jornadaInicio"), fin: bru.getEnvVar("jornadaFin"), duracion: Number(bru.getEnvVar("duracionTurno")) });
+  });
+}
+
+docs {
+  Iniciá sesión como barbero y elegí diaSemana (1 = lunes, 7 = domingo).
+  Configurá jornadaInicio, jornadaFin y duracionTurno (15, 30, 45 o 60 minutos).
+  El cambio se repite cada semana. Las reservas existentes mantienen sus horas originales.
+}
