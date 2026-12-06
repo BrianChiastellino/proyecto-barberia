@@ -1,0 +1,26 @@
+meta {
+  name: Quitar jornada semanal
+  type: http
+  seq: 20
+}
+
+delete {
+  url: {{baseUrl}}/barberos/me/horarios/{{diaSemana}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+tests {
+  test("Quitar jornada semanal", function () {
+    expect(res.getStatus()).to.equal(204);
+  });
+}
+
+docs {
+  Quita el horario recurrente de ese día para el barbero de la sesión.
+  Devuelve 204 si el día queda sin jornada y 409 si hay una cita confirmada en curso o futura.
+}

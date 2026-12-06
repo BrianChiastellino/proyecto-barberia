@@ -1,0 +1,48 @@
+meta {
+  name: Proteger cita confirmada
+  type: http
+  seq: 19
+}
+
+put {
+  url: {{baseUrl}}/barberos/me/horarios/{{diaSemana}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "inicio": "{{jornadaInicio}}",
+    "fin": "{{jornadaFin}}",
+    "duracion": {{duracionTurno}}
+  }
+}
+
+script:pre-request {
+  const fecha = bru.getEnvVar("fecha");
+  const dia = new Date(fecha + "T00:00:00Z").getUTCDay() || 7;
+  if (dia !== Number(bru.getEnvVar("diaSemana"))) {
+    throw new Error("Elegí una fecha del día semanal que vas a modificar.");
+  }
+  const headers = { Authorization: "Bearer " + bru.getVar("token") };
+  const agenda = await bru.sendRequest({ method: "GET", url: bru.getEnvVar("baseUrl") + "/barberos/me/agenda?fecha=" + fecha, headers });
+  const hoy = await bru.sendRequest({ method: "GET", url: bru.getEnvVar("baseUrl") + "/barberos/me/agenda", headers });
+  if (fecha <= hoy.data.fecha) {
+    throw new Error("Para esta prueba elegí una reserva de mañana en adelante.");
+  }
+  const afectada = agenda.data.citas.some(cita =>
+    (cita.inicio < bru.getEnvVar("jornadaInicio") || cita.fin > bru.getEnvVar("jornadaFin")));
+  if (!afectada) {
+    throw new Error("Elegí una fecha con cita vigente y un horario que deje esa cita afuera.");
+  }
+}
+
+tests {
+  test("Proteger cita confirmada", function () {
+    expect(res.getStatus()).to.equal(409);
+  });
+}
