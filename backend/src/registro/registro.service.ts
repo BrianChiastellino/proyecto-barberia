@@ -1,16 +1,8 @@
 import { BadRequestException, ConflictException, Injectable } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
-import { randomBytes, scrypt } from 'node:crypto';
 import { DataSource, QueryFailedError } from 'typeorm';
 
-function derivarClave(password: string, sal: string): Promise<Buffer> {
-  return new Promise((resolve, reject) => {
-    scrypt(password, sal, 64, { N: 32768, r: 8, p: 3, maxmem: 64 * 1024 * 1024 }, (error, clave) => {
-      if (error) reject(error);
-      else resolve(clave);
-    });
-  });
-}
+import { crearHash } from '../auth/password.js';
 
 const camposPermitidos = new Set(['nombre', 'apellido', 'email', 'password']);
 
@@ -48,9 +40,7 @@ export class RegistroService {
       throw new BadRequestException('La contraseña debe tener entre 12 y 128 caracteres.');
     }
 
-    const sal = randomBytes(16).toString('hex');
-    const clave = await derivarClave(password, sal);
-    const hash = `scrypt$32768$8$3$${sal}$${clave.toString('hex')}`;
+    const hash = await crearHash(password);
 
     try {
       const resultado = await this.db.query<{ insertId: number }>(
