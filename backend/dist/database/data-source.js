@@ -1,5 +1,8 @@
 import { DataSource } from 'typeorm';
 import { CrearTablaUsuarios1796560876354 } from './migrations/1796560876354-CrearTablaUsuarios.js';
+import { CrearTablaSesiones1796567000000 } from './migrations/1796567000000-CrearTablaSesiones.js';
+import { CrearHorariosBarberos1796568000000 } from './migrations/1796568000000-CrearHorariosBarberos.js';
+import { CrearReservas1796568000001 } from './migrations/1796568000001-CrearReservas.js';
 export default new DataSource({
     type: 'mysql',
     host: process.env.DB_HOST,
@@ -8,6 +11,6 @@ export default new DataSource({
     password: process.env.DB_PASSWORD,
     database: process.env.DB_NAME,
     synchronize: false,
-    migrations: [CrearTablaUsuarios1796560876354],
+    migrations: [CrearTablaUsuarios1796560876354, CrearTablaSesiones1796567000000, CrearHorariosBarberos1796568000000, CrearReservas1796568000001],
 });
 //# sourceMappingURL=data-source.js.map
