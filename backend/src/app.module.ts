@@ -1,6 +1,8 @@
 import { Module } from '@nestjs/common';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
+import { RegistroController } from './registro/registro.controller.js';
+import { RegistroService } from './registro/registro.service.js';
 
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
@@ -27,7 +29,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
       synchronize: false,
     }),
   }),],
-  controllers: [AppController],
-  providers: [AppService],
+  controllers: [AppController, RegistroController],
+  providers: [AppService, RegistroService],
 })
 export class AppModule { }
