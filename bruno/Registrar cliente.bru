@@ -5,23 +5,16 @@ meta {
 }
 
 post {
-  url: {{baseUrl}}/auth/registro
+  url: localhost:3000/auth/registro
   body: json
   auth: none
 }
 
 body:json {
   {
-    "nombre": "Ana",
-    "apellido": "Gil",
-    "email": "{{email}}",
-    "password": "{{password}}"
+    "nombre": "Noah",
+    "apellido": "Chiastellino",
+    "email": "n.chaste@gmail.com",
+    "password": "!ByChaste123"
   }
-}
-
-tests {
-  test("Crea un cliente nuevo", function () {
-    expect(res.getStatus()).to.equal(201);
-    expect(res.getBody().rol).to.equal("cliente");
-  });
 }

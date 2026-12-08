@@ -5,16 +5,16 @@ meta {
 }
 
 post {
-  url: {{baseUrl}}/reservas
+  url: localhost:3000/reservas
   body: json
   auth: none
 }
 
 body:json {
   {
-    "barberoId": {{barberoId}},
-    "fecha": "{{fecha}}",
-    "inicio": "{{inicio}}"
+    "barberoId": 4,
+    "fecha": "2026-12-07",
+    "inicio": "09:00"
   }
 }
 

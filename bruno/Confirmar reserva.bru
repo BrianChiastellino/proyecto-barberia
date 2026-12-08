@@ -5,7 +5,7 @@ meta {
 }
 
 post {
-  url: {{baseUrl}}/reservas
+  url: localhost:3000/reservas
   body: json
   auth: bearer
 }
@@ -16,9 +16,9 @@ auth:bearer {
 
 body:json {
   {
-    "barberoId": {{barberoId}},
-    "fecha": "{{fecha}}",
-    "inicio": "{{inicio}}"
+    "barberoId": 4,
+    "fecha": "2026-12-07",
+    "inicio": "10:30"
   }
 }
 

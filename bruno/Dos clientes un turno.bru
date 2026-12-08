@@ -1,0 +1,115 @@
+meta {
+  name: Dos clientes, un turno
+  type: http
+  seq: 9
+}
+
+get {
+  url: localhost:3000/barberos/4/disponibilidad?fecha=2026-12-07
+  body: json
+  auth: none
+}
+
+params:query {
+  fecha: 2026-12-07
+}
+
+body:json {
+  {
+  "email" : "b.chaste@gmail.com",
+  "password" : "!ByChaste123",
+  "emailSegundo" : "ana@example.com",
+  "passwordSegundo" : "Prueba-local-123"
+   }
+}
+
+tests {
+  const variable = nombre => bru.getEnvVar(nombre);
+  const base = variable("baseUrl");
+  const fecha = variable("fecha");
+  const inicio = variable("inicio");
+  const barberoId = Number(variable("barberoId"));
+  const cuentas = [
+    { email: variable("email"), password: variable("password") },
+    { email: variable("emailSegundo"), password: variable("passwordSegundo") }
+  ];
+  
+  const listo = cuentas.every(cuenta => cuenta.email && cuenta.password);
+  const libre = res.getStatus() === 200 && res.getBody().turnos.some(turno => turno.inicio === inicio);
+  
+  test("Hay dos cuentas configuradas y el turno está libre", function () {
+    expect(listo, "Completá ambas cuentas en Local").to.equal(true);
+    expect(libre, "Elegí un inicio libre en Consultar disponibilidad").to.equal(true);
+  });
+  
+  async function enviar(config) {
+    try {
+      return await bru.sendRequest(config);
+    } catch (error) {
+      return { status: error.response?.status || error.status || 0 };
+    }
+  }
+  
+  async function identificar(cuenta) {
+    const login = await enviar({ method: "POST", url: base + "/auth/login", data: cuenta });
+    const token = login.data?.access_token;
+  
+    if (login.status !== 200 || !token) {
+      return {};
+    }
+  
+    const headers = { Authorization: "Bearer " + token };
+    const perfil = await enviar({ method: "GET", url: base + "/auth/me", headers });
+  
+    return { headers, perfil: perfil.data };
+  }
+  
+  if (listo && libre) {
+    const clientes = await Promise.all(cuentas.map(identificar));
+    const distintos = clientes.every(cliente => cliente.perfil?.rol === "cliente")
+      && clientes[0].perfil.id !== clientes[1].perfil.id;
+  
+    test("Las sesiones pertenecen a dos clientes distintos", function () {
+      expect(distintos, "Revisá los emails, las contraseñas y el rol").to.equal(true);
+    });
+  
+    if (distintos) {
+      const respuestas = await Promise.all(clientes.map(cliente => enviar({
+        method: "POST", url: base + "/reservas", headers: cliente.headers, data: { barberoId, fecha, inicio }
+      })));
+      const estados = respuestas.map(respuesta => respuesta.status);
+  
+      test("Cliente 1: " + estados[0] + " | Cliente 2: " + estados[1], function () {
+        expect(estados.slice().sort()).to.deep.equal([201, 409]);
+      });
+  
+      const ganador = estados.indexOf(201);
+      const reserva = respuestas[ganador]?.data;
+  
+      test("La reserva " + (reserva?.id ?? "sin ID") + " pertenece al cliente que recibió 201", function () {
+        expect(reserva).to.include({ barberoId, fecha, inicio, estado: "confirmada", clienteId: clientes[ganador]?.perfil.id });
+      });
+  
+      const agenda = await enviar({ method: "GET", url: base + "/barberos/" + barberoId + "/disponibilidad?fecha=" + fecha });
+  
+      test("El turno desapareció de la agenda", function () {
+        expect(agenda.status).to.equal(200);
+        expect(agenda.data.turnos.map(turno => turno.inicio)).not.to.include(inicio);
+      });
+    }
+  }
+}
+
+docs {
+  En Local configurá dos cuentas distintas, barberoId, fecha e inicio. Usá un horario libre.
+  La prueba guarda una reserva real. Para repetirla elegí otro turno disponible.
+  En Tests aparece el ID de la reserva ganadora. Para comprobar las filas en Workbench,
+  reemplazá 123 por ese ID y ejecutá la consulta en barberia. El resultado esperado es 1.
+  
+  SELECT COUNT(*) AS confirmadas
+  FROM reservas AS r
+  JOIN reservas AS ganadora ON ganadora.id = 123
+    AND r.barbero_id = ganadora.barbero_id AND r.fecha = ganadora.fecha
+    AND r.inicio_min < ganadora.fin_min AND r.fin_min > ganadora.inicio_min
+  WHERE r.estado = 'confirmada';
+}
