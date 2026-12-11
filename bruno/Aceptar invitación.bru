@@ -1,0 +1,29 @@
+meta {
+  name: Aceptar invitación
+  type: http
+  seq: 28
+}
+
+post {
+  url: {{baseUrl}}/barberias/{{slugBarberia}}/invitaciones/aceptar
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "codigo": "{{codigoInvitacion}}"
+  }
+}
+
+tests {
+  test("Aceptar invitación", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().rol).to.equal("barbero");
+    bru.setVar("idInvitado", res.getBody().usuarioId);
+  });
+}

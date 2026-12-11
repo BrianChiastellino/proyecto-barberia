@@ -1,0 +1,27 @@
+meta {
+  name: Intentar aceptar con otra cuenta
+  type: http
+  seq: 26
+}
+
+post {
+  url: {{baseUrl}}/barberias/{{slugBarberia}}/invitaciones/aceptar
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "codigo": "{{codigoInvitacion}}"
+  }
+}
+
+tests {
+  test("Intentar aceptar con otra cuenta", function () {
+    expect(res.getStatus()).to.equal(403);
+  });
+}
