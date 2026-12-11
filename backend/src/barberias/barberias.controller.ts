@@ -28,4 +28,9 @@ export class FichaController {
   ficha(@Param('slug') slug: string) {
     return this.barberias.ficha( slug );
   }
+
+  @Get(':slug/barberos')
+  listarBarberos(@Param('slug') slug: string) {
+    return this.barberias.listarBarberos( slug );
+  }
 }

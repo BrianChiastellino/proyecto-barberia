@@ -24,3 +24,24 @@ describe('Alta de barbería', () => {
     expect(query.mock.calls[1][1]).toEqual([7, 3]);
   });
 });
+
+describe('Barberos del local', () => {
+
+  it('resuelve el local por slug y consulta sus miembros por ID', async () => {
+    const barberos = [{ id: 8, nombre: 'Ana', apellido: 'Gil' }];
+    const query = vi.fn().mockResolvedValueOnce([{ id: 3 }]).mockResolvedValueOnce(barberos);
+    const servicio = new BarberiasService({ query } as unknown as DataSource);
+
+    expect(await servicio.listarBarberos( 'La-Esquina' )).toEqual(barberos);
+    expect(query.mock.calls[0][1]).toEqual(['la-esquina']);
+    expect(query.mock.calls[1][1]).toEqual([3]);
+  });
+
+  it('responde 404 antes de consultar miembros si el local no existe', async () => {
+    const query = vi.fn().mockResolvedValue([]);
+    const servicio = new BarberiasService({ query } as unknown as DataSource);
+
+    await expect(servicio.listarBarberos( 'inexistente' )).rejects.toMatchObject({ status: 404 });
+    expect(query).toHaveBeenCalledTimes(1);
+  });
+});
