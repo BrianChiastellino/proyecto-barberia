@@ -1,0 +1,28 @@
+meta {
+  name: Barberos del local
+  type: http
+  seq: 30
+}
+
+get {
+  url: {{baseUrl}}/b/{{slugBarberia}}/barberos
+  body: none
+  auth: none
+}
+
+tests {
+  test("Devuelve el listado público de barberos", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody()).to.be.an("array");
+
+    for (const barbero of res.getBody()) {
+      expect(barbero).to.have.all.keys("id", "nombre", "apellido");
+    }
+  });
+}
+
+docs {
+  Elegí slugBarberia en Local y enviá la petición. Después de aceptar una invitación,
+  el nombre del barbero debe aparecer en el listado de ese local.
+  Un local existente sin barberos devuelve una lista vacía.
+}

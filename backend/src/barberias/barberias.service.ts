@@ -8,6 +8,12 @@ export interface FichaBarberia {
   slug: string;
 }
 
+export interface BarberoPublico {
+  id: number;
+  nombre: string;
+  apellido: string;
+}
+
 @Injectable()
 export class BarberiasService {
 
@@ -60,5 +66,18 @@ export class BarberiasService {
     }
 
     return barberia;
+  }
+
+  async listarBarberos(slug: string) {
+    const local = await this.ficha( slug );
+
+    return this.db.query<BarberoPublico[]>(
+      `SELECT u.id, u.nombre, u.apellido
+       FROM miembros_barberia m
+       JOIN usuarios u ON u.id = m.usuario_id
+       WHERE m.barberia_id = ? AND m.rol = 'barbero' AND u.activo = 1
+       ORDER BY u.apellido, u.nombre, u.id`,
+      [local.id],
+    );
   }
 }
