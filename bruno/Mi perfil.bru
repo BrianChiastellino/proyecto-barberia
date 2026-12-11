@@ -17,6 +17,7 @@ auth:bearer {
 tests {
   test("Devuelve la cuenta de la sesión activa", function () {
     expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().barberias, "El perfil actualizado incluye las membresías del usuario").to.be.an("array");
     expect(res.getBody().email).to.equal(bru.getVar("emailSesion"));
   });
 }
