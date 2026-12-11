@@ -25,16 +25,18 @@ describe('Sesiones', () => {
     const { servicio, query } = preparar();
     const perfil = { id: 7, nombre: 'Ana', apellido: 'Gil', email: 'ana@example.com', rol: 'cliente' };
 
-    query.mockResolvedValueOnce([{ id: 7, activo: 1, password_hash: hash }])
+    query.mockResolvedValueOnce([{ id: 7, rol: 'cliente', activo: 1, password_hash: hash }])
+      .mockResolvedValueOnce([{ slug: 'la-esquina', rol: 'barbero' }])
       .mockResolvedValueOnce({}).mockResolvedValueOnce([perfil]);
 
     const sesion = await servicio.iniciar(datos);
     const resumen = createHash('sha256').update(sesion.access_token).digest();
 
     expect(query.mock.calls[0][1]).toEqual(['ana@example.com']);
-    expect(query.mock.calls[1][1]).toEqual([resumen, 7]);
+    expect(sesion.rol).toBe('barbero');
+    expect(query.mock.calls[2][1]).toEqual([resumen, 7]);
     expect(await servicio.perfil('Bearer ' + sesion.access_token)).toEqual(perfil);
-    expect(query.mock.calls[2][1]).toEqual([resumen]);
+    expect(query.mock.calls[3][1]).toEqual([resumen]);
   });
 
   it.each(['inactivo', 'desconocido', 'clave incorrecta'])('rechaza %s sin crear sesión', async caso => {

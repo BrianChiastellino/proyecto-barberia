@@ -13,7 +13,13 @@ export interface Perfil {
   rol: 'cliente' | 'barbero';
 }
 
+export interface Membresia {
+  slug: string;
+  rol: 'barbero' | 'propietario';
+}
+
 interface Cuenta {
+  rol: Perfil['rol'];
   id: number;
   activo: number;
   password_hash: string;
@@ -36,7 +42,7 @@ export class SesionService {
     }
 
     const [cuenta] = await this.db.query<Cuenta[]>(
-      'SELECT id, activo, password_hash FROM usuarios WHERE email = ?',
+      'SELECT id, rol, activo, password_hash FROM usuarios WHERE email = ?',
       [datos.email.trim().toLowerCase()],
     );
 
@@ -46,6 +52,7 @@ export class SesionService {
       throw new UnauthorizedException('Credenciales incorrectas.');
     }
 
+    const roles = await this.rolesVisibles( cuenta );
     const token = randomBytes(32).toString('hex');
 
     await this.db.query(
@@ -53,7 +60,26 @@ export class SesionService {
       [resumirToken(token), cuenta.id],
     );
 
-    return { access_token: token, token_type: 'Bearer', expires_in: 3600 };
+    return { access_token: token, token_type: 'Bearer', expires_in: 3600, ...roles };
+  }
+
+  private async rolesVisibles(cuenta: Pick<Perfil, 'id' | 'rol'>) {
+    const barberias = await this.db.query<Membresia[]>(`
+      SELECT b.slug, m.rol
+      FROM miembros_barberia m JOIN barberias b ON b.id = m.barberia_id
+      WHERE m.usuario_id = ? ORDER BY b.slug
+    `, [cuenta.id]);
+
+    const esBarbero = barberias.some( local => local.rol === 'barbero' );
+
+    return { rol: esBarbero ? 'barbero' : cuenta.rol, barberias };
+  }
+
+  async miPerfil(autorizacion?: string) {
+    const cuenta = await this.perfil( autorizacion );
+    const roles = await this.rolesVisibles( cuenta );
+
+    return { ...cuenta, ...roles };
   }
 
   async perfil(autorizacion?: string): Promise<Perfil> {
