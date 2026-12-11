@@ -1,0 +1,25 @@
+meta {
+  name: Verificar perfil de barbero invitado
+  type: http
+  seq: 33
+}
+
+get {
+  url: {{baseUrl}}/auth/me
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+tests {
+  test("Devuelve la cuenta de la sesión activa", function () {
+    expect(res.getStatus()).to.equal(200);
+    const perfil = res.getBody();
+    expect(perfil.email).to.equal(bru.getEnvVar("emailSegundo").trim().toLowerCase());
+    expect(perfil.rol).to.equal("barbero");
+    expect(perfil.barberias).to.deep.include({ slug: bru.getEnvVar("slugBarberia"), rol: "barbero" });
+  });
+}

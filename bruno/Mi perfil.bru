@@ -15,8 +15,8 @@ auth:bearer {
 }
 
 tests {
-  test("Devuelve la cuenta del entorno Local", function () {
+  test("Devuelve la cuenta de la sesión activa", function () {
     expect(res.getStatus()).to.equal(200);
-    expect(res.getBody().email).to.equal(bru.getEnvVar("email").trim().toLowerCase());
+    expect(res.getBody().email).to.equal(bru.getVar("emailSesion"));
   });
 }

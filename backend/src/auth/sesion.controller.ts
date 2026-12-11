@@ -17,6 +17,6 @@ export class SesionController {
   @Get('me')
   @Header('Cache-Control', 'no-store')
   perfil(@Headers('authorization') autorizacion?: string) {
-    return this.sesiones.perfil(autorizacion);
+    return this.sesiones.miPerfil( autorizacion );
   }
 }

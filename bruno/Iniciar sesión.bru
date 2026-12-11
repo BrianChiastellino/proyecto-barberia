@@ -20,6 +20,7 @@ body:json {
 script:post-response {
   const token = res.getStatus() === 200 ? res.getBody().access_token : "";
   bru.setVar("token", token);
+  bru.setVar("emailSesion", bru.getEnvVar("email").trim().toLowerCase());
 }
 
 tests {
