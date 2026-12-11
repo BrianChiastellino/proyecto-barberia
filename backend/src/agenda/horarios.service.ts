@@ -5,36 +5,7 @@ import { DataSource } from 'typeorm';
 import type { Perfil } from '../auth/sesion.service.js';
 import { fechaYHoraLocal } from './hora-local.js';
 
-export interface Jornada {
-  dia: number;
-  inicio: string;
-  fin: string;
-  duracion: number;
-}
-
-function minutos(hora: string): number {
-  const [h, m] = hora.split(':').map(Number);
-
-  return h * 60 + m;
-}
-
-function leerJornada(dia: number, datos: unknown): Jornada {
-  if (!datos || typeof datos !== 'object' || !('inicio' in datos) || !('fin' in datos) || !('duracion' in datos)) {
-    throw new BadRequestException('Enviá inicio, fin y duracion.');
-  }
-
-  const { inicio, fin, duracion } = datos;
-  const formato = /^([01]\d|2[0-3]):[0-5]\d$/;
-
-  if (typeof inicio !== 'string' || !formato.test(inicio)
-    || typeof fin !== 'string' || (!formato.test(fin) && fin !== '24:00')
-    || typeof duracion !== 'number' || ![15, 30, 45, 60].includes(duracion)
-    || minutos(fin) - minutos(inicio) < duracion) {
-    throw new BadRequestException('Indicá un intervalo válido con al menos un turno de 15, 30, 45 o 60 minutos.');
-  }
-
-  return { dia, inicio, fin, duracion };
-}
+import { leerJornada, minutos, type Jornada } from './jornada.js';
 
 function exigirBarbero(perfil: Perfil) {
   if (perfil.rol !== 'barbero') {
@@ -46,6 +17,48 @@ function exigirBarbero(perfil: Perfil) {
 export class HorariosService {
 
   constructor(@InjectDataSource() private readonly db: DataSource) {}
+
+  async guardarEnLocal(slug: string, perfil: Perfil, diaTexto: string, datos: unknown) {
+    if (!/^[1-7]$/.test(diaTexto)) {
+      throw new BadRequestException('El día debe estar entre 1 y 7.');
+    }
+
+    const jornada = leerJornada( Number(diaTexto), datos );
+    const inicio = minutos( jornada.inicio );
+    const fin = minutos( jornada.fin );
+
+    return this.db.transaction('READ COMMITTED', async manager => {
+      await manager.query('SELECT id FROM usuarios WHERE id = ? FOR UPDATE', [perfil.id]);
+
+      const [miembro] = await manager.query(`
+        SELECT m.barberia_id AS localId FROM miembros_barberia m
+        JOIN barberias b ON b.id = m.barberia_id
+        WHERE b.slug = ? AND m.usuario_id = ? AND m.rol = 'barbero'
+      `, [slug.toLowerCase(), perfil.id]);
+
+      if (!miembro) {
+        throw new ForbiddenException('Necesitás ser barbero de este local.');
+      }
+
+      const ocupados = await manager.query(`
+        SELECT 1 FROM horarios_barberia
+        WHERE barbero_id = ? AND dia_semana = ? AND barberia_id <> ?
+          AND inicio_min < ? AND fin_min > ? LIMIT 1
+      `, [perfil.id, jornada.dia, miembro.localId, fin, inicio]);
+
+      if (ocupados.length) {
+        throw new ConflictException('Ya tenés una jornada en otro local a esa hora.');
+      }
+
+      await manager.query(`
+        INSERT INTO horarios_barberia (barberia_id, barbero_id, dia_semana, inicio_min, fin_min, duracion_min)
+        VALUES (?, ?, ?, ?, ?, ?)
+        ON DUPLICATE KEY UPDATE inicio_min = ?, fin_min = ?, duracion_min = ?
+      `, [miembro.localId, perfil.id, jornada.dia, inicio, fin, jornada.duracion, inicio, fin, jornada.duracion]);
+
+      return { barberoId: perfil.id, ...jornada };
+    });
+  }
 
   async listar(perfil: Perfil) {
     exigirBarbero(perfil);
