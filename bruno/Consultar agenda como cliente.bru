@@ -1,0 +1,25 @@
+meta {
+  name: Consultar agenda como cliente
+  type: http
+  seq: 15
+}
+
+get {
+  url: {{baseUrl}}/barberos/me/agenda?fecha={{fecha}}
+  body: none
+  auth: bearer
+}
+
+params:query {
+  fecha: {{fecha}}
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+tests {
+  test("Consultar agenda como cliente", function () {
+    expect(res.getStatus()).to.equal(403);
+  });
+}

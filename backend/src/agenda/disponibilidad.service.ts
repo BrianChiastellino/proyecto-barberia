@@ -4,6 +4,7 @@ import { DataSource } from 'typeorm';
 
 import { calcularDisponibilidad } from './calcular-disponibilidad.js';
 
+import { validarFecha } from './fecha.js';
 import { fechaYHoraLocal } from './hora-local.js';
 
 interface FilaAgenda {
@@ -30,15 +31,7 @@ export class DisponibilidadService {
       throw new BadRequestException('Identificador de barbero inválido.');
     }
 
-    if (typeof fecha !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(fecha)) {
-      throw new BadRequestException('Indicá una fecha en formato AAAA-MM-DD.');
-    }
-
-    const dia = new Date(fecha + 'T00:00:00Z');
-
-    if (!Number.isFinite(dia.getTime()) || dia.toISOString().slice(0, 10) !== fecha) {
-      throw new BadRequestException('La fecha indicada no existe.');
-    }
+    validarFecha(fecha);
 
     const [hoy, ahora] = fechaYHoraLocal().split(' ');
 
@@ -53,7 +46,7 @@ export class DisponibilidadService {
       LEFT JOIN horarios_barberos h ON h.barbero_id = u.id AND h.dia_semana = ?
       LEFT JOIN reservas r ON r.barbero_id = u.id AND r.fecha = ? AND r.estado = 'confirmada'
       WHERE u.id = ? AND u.rol = 'barbero' AND u.activo = 1
-    `, [dia.getUTCDay() || 7, fecha, barberoId]);
+    `, [new Date(fecha + 'T00:00:00Z').getUTCDay() || 7, fecha, barberoId]);
 
     const jornada = filas[0];
 
