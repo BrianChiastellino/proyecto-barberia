@@ -24,7 +24,10 @@ let DisponibilidadService = class DisponibilidadService {
     constructor(db) {
         this.db = db;
     }
-    async consultar(id, fecha, conexion = this.db) {
+    consultarEnLocal(slug, barberoId, fecha) {
+        return this.consultar(barberoId, fecha, this.db, slug);
+    }
+    async consultar(id, fecha, conexion = this.db, slug) {
         const barberoId = Number(id);
         if (!/^[1-9]\d*$/.test(id) || barberoId > 4294967295) {
             throw new BadRequestException('Identificador de barbero inválido.');
@@ -34,14 +37,22 @@ let DisponibilidadService = class DisponibilidadService {
         if (fecha < hoy) {
             throw new BadRequestException('Elegí hoy o una fecha futura.');
         }
+        const dia = new Date(fecha + 'T00:00:00Z').getUTCDay() || 7;
+        const origen = slug === undefined
+            ? `FROM usuarios u
+         LEFT JOIN horarios_barberos h ON h.barbero_id = u.id AND h.dia_semana = ?`
+            : `FROM usuarios u
+         JOIN miembros_barberia m ON m.usuario_id = u.id AND m.rol = 'barbero'
+         JOIN barberias b ON b.id = m.barberia_id AND b.slug = ?
+         LEFT JOIN horarios_barberia h ON h.barberia_id = b.id AND h.barbero_id = u.id AND h.dia_semana = ?`;
+        const parametros = slug === undefined ? [dia, fecha, barberoId] : [slug.toLowerCase(), dia, fecha, barberoId];
         const filas = await conexion.query(`
       SELECT h.inicio_min AS inicio, h.fin_min AS fin, h.duracion_min AS duracion,
              r.inicio_min AS reservaInicio, r.fin_min AS reservaFin
-      FROM usuarios u
-      LEFT JOIN horarios_barberos h ON h.barbero_id = u.id AND h.dia_semana = ?
+      ${origen}
       LEFT JOIN reservas r ON r.barbero_id = u.id AND r.fecha = ? AND r.estado = 'confirmada'
-      WHERE u.id = ? AND u.rol = 'barbero' AND u.activo = 1
-    `, [new Date(fecha + 'T00:00:00Z').getUTCDay() || 7, fecha, barberoId]);
+      WHERE u.id = ? AND u.activo = 1 ${slug === undefined ? "AND u.rol = 'barbero'" : ''}
+    `, parametros);
         const jornada = filas[0];
         if (!jornada) {
             throw new NotFoundException('Barbero no disponible.');

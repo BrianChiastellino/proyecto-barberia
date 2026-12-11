@@ -21,7 +21,7 @@ let SesionController = class SesionController {
         return this.sesiones.iniciar(datos);
     }
     perfil(autorizacion) {
-        return this.sesiones.perfil(autorizacion);
+        return this.sesiones.miPerfil(autorizacion);
     }
 };
 __decorate([

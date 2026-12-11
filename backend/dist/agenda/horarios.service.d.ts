@@ -1,14 +1,16 @@
 import { DataSource } from 'typeorm';
 import type { Perfil } from '../auth/sesion.service.js';
-export interface Jornada {
-    dia: number;
-    inicio: string;
-    fin: string;
-    duracion: number;
-}
+import { type Jornada } from './jornada.js';
 export declare class HorariosService {
     private readonly db;
     constructor(db: DataSource);
+    guardarEnLocal(slug: string, perfil: Perfil, diaTexto: string, datos: unknown): Promise<{
+        dia: number;
+        inicio: string;
+        fin: string;
+        duracion: number;
+        barberoId: number;
+    }>;
     listar(perfil: Perfil): Promise<Jornada[]>;
     cambiar(perfil: Perfil, diaTexto: string, cambio: {
         datos: unknown;
