@@ -1,0 +1,36 @@
+meta {
+  name: Guardar jornada en mi barbería
+  type: http
+  seq: 31
+}
+
+put {
+  url: {{baseUrl}}/barberias/{{slugBarberia}}/me/horarios/{{diaSemana}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "inicio": "{{jornadaInicio}}",
+    "fin": "{{jornadaFin}}",
+    "duracion": {{duracionTurno}}
+  }
+}
+
+tests {
+  test("Guardar jornada en mi barbería", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody()).to.deep.equal({ barberoId: Number(bru.getEnvVar("barberoId")), dia: Number(bru.getEnvVar("diaSemana")), inicio: bru.getEnvVar("jornadaInicio"), fin: bru.getEnvVar("jornadaFin"), duracion: Number(bru.getEnvVar("duracionTurno")) });
+  });
+}
+
+docs {
+  Configurá barberoId con el id del invitado e iniciá sesión con su cuenta y elegí diaSemana (1 = lunes, 7 = domingo).
+  Configurá jornadaInicio, jornadaFin y duracionTurno (15, 30, 45 o 60 minutos).
+  El cambio se repite cada semana. Las reservas existentes mantienen sus horas originales.
+}
