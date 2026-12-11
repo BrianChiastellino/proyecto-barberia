@@ -1,0 +1,31 @@
+meta {
+  name: Invitar barbero
+  type: http
+  seq: 25
+}
+
+post {
+  url: {{baseUrl}}/barberias/{{slugBarberia}}/invitaciones
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "email": "{{emailSegundo}}"
+  }
+}
+
+script:post-response {
+  bru.setVar("codigoInvitacion", res.getStatus() === 201 ? res.getBody().codigo : "");
+}
+
+tests {
+  test("Invitar barbero", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+}

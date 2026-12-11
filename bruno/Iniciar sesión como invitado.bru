@@ -1,0 +1,30 @@
+meta {
+  name: Iniciar sesión como invitado
+  type: http
+  seq: 27
+}
+
+post {
+  url: {{baseUrl}}/auth/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "{{emailSegundo}}",
+    "password": "{{passwordSegundo}}"
+  }
+}
+
+script:post-response {
+  const token = res.getStatus() === 200 ? res.getBody().access_token : "";
+  bru.setVar("token", token);
+}
+
+tests {
+  test("Entrega un token de sesión", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().access_token).to.be.a("string").and.not.empty;
+  });
+}

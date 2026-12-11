@@ -1,0 +1,25 @@
+meta {
+  name: Ver mi equipo
+  type: http
+  seq: 29
+}
+
+get {
+  url: {{baseUrl}}/barberias/{{slugBarberia}}/equipo
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+tests {
+  test("Ver mi equipo", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody()).to.be.an("array");
+    expect(res.getBody().some(m => m.rol === "propietario")).to.equal(true);
+    const invitado = bru.getVar("idInvitado");
+    if (invitado) expect(res.getBody().some(m => m.usuarioId === Number(invitado) && m.rol === "barbero")).to.equal(true);
+  });
+}
