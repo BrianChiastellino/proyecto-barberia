@@ -1,0 +1,19 @@
+meta {
+  name: Ficha pública de barbería
+  type: http
+  seq: 23
+}
+
+get {
+  url: {{baseUrl}}/b/{{slugBarberia}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("Ficha pública de barbería", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody()).to.have.all.keys("id", "nombre", "slug");
+    expect(res.getBody().slug).to.equal(bru.getEnvVar("slugBarberia").trim().toLowerCase());
+  });
+}
