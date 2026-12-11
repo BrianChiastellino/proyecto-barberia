@@ -1,0 +1,30 @@
+meta {
+  name: Crear mi barbería
+  type: http
+  seq: 21
+}
+
+post {
+  url: {{baseUrl}}/barberias
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "nombre": "{{nombreBarberia}}",
+    "slug": "{{slugBarberia}}"
+  }
+}
+
+tests {
+  test("Crear mi barbería", function () {
+    expect(res.getStatus()).to.equal(201);
+    expect(res.getBody().rol).to.equal("propietario");
+    expect(res.getBody().enlace).to.equal("/b/" + bru.getEnvVar("slugBarberia").trim().toLowerCase());
+  });
+}

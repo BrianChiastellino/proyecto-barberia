@@ -1,0 +1,24 @@
+meta {
+  name: Crear barbería sin sesión
+  type: http
+  seq: 24
+}
+
+post {
+  url: {{baseUrl}}/barberias
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "nombre": "{{nombreBarberia}}",
+    "slug": "{{slugBarberia}}"
+  }
+}
+
+tests {
+  test("Crear barbería sin sesión", function () {
+    expect(res.getStatus()).to.equal(401);
+  });
+}

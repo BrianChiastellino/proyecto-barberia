@@ -1,0 +1,28 @@
+meta {
+  name: Repetir enlace de barbería
+  type: http
+  seq: 22
+}
+
+post {
+  url: {{baseUrl}}/barberias
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "nombre": "{{nombreBarberia}}",
+    "slug": "{{slugBarberia}}"
+  }
+}
+
+tests {
+  test("Repetir enlace de barbería", function () {
+    expect(res.getStatus()).to.equal(409);
+  });
+}

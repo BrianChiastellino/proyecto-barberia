@@ -9,6 +9,8 @@ import { SesionController } from './auth/sesion.controller.js';
 import { SesionService } from './auth/sesion.service.js';
 import { ReservasController } from './reservas/reservas.controller.js';
 import { ReservasService } from './reservas/reservas.service.js';
+import { BarberiasController, FichaController } from './barberias/barberias.controller.js';
+import { BarberiasService } from './barberias/barberias.service.js';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { RegistroController } from './registro/registro.controller.js';
@@ -39,7 +41,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
       synchronize: false,
     }),
   }),],
-  controllers: [AppController, RegistroController, SesionController, DisponibilidadController, ReservasController, AgendaController, HorariosController],
-  providers: [AppService, RegistroService, SesionService, DisponibilidadService, ReservasService, AgendaService, HorariosService],
+  controllers: [AppController, RegistroController, SesionController, DisponibilidadController, ReservasController, AgendaController, HorariosController, BarberiasController, FichaController],
+  providers: [AppService, RegistroService, SesionService, DisponibilidadService, ReservasService, AgendaService, HorariosService, BarberiasService],
 })
 export class AppModule { }
