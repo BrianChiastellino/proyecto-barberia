@@ -20,6 +20,7 @@ tests {
     const perfil = res.getBody();
     expect(perfil.email).to.equal(bru.getEnvVar("emailSegundo").trim().toLowerCase());
     expect(perfil.rol).to.equal("barbero");
+    bru.setVar("idInvitado", perfil.id);
     expect(perfil.barberias).to.deep.include({ slug: bru.getEnvVar("slugBarberia"), rol: "barbero" });
   });
 }

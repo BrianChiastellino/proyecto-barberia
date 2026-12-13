@@ -1,4 +1,4 @@
-import { BadRequestException, ConflictException, ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 
@@ -32,10 +32,6 @@ export class ReservasService {
   ) {}
 
   async listarPropias(cliente: Perfil) {
-    if (cliente.rol !== 'cliente') {
-      throw new ForbiddenException('Solo un cliente puede consultar sus reservas.');
-    }
-
     return this.db.query<ReservaPropia[]>(`
       SELECT r.id, r.barbero_id AS barberoId, r.cliente_id AS clienteId,
              CONCAT(b.nombre, ' ', b.apellido) AS barbero,
@@ -49,10 +45,6 @@ export class ReservasService {
   }
 
   async cancelar(cliente: Perfil, id: string) {
-    if (cliente.rol !== 'cliente') {
-      throw new ForbiddenException('Solo un cliente puede cancelar sus reservas.');
-    }
-
     if (!/^[1-9]\d*$/.test(id) || Number(id) > 4294967295) {
       throw new BadRequestException('Identificador de reserva inválido.');
     }
@@ -81,10 +73,6 @@ export class ReservasService {
   }
 
   async confirmar(cliente: Perfil, datos: unknown) {
-    if (cliente.rol !== 'cliente') {
-      throw new ForbiddenException('Solo un cliente puede reservar.');
-    }
-
     if (!datos || typeof datos !== 'object' || !('barberoId' in datos) || !('fecha' in datos) || !('inicio' in datos)
       || typeof datos.barberoId !== 'number' || !Number.isInteger(datos.barberoId)
       || datos.barberoId < 1 || datos.barberoId > 4294967295

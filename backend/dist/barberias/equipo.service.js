@@ -75,6 +75,7 @@ let EquipoService = class EquipoService {
                 throw new ForbiddenException('La invitación no está disponible para esta cuenta.');
             }
             await manager.query("INSERT INTO miembros_barberia (barberia_id, usuario_id, rol) VALUES (?, ?, 'barbero')", [local, usuario.id]);
+            await manager.query("UPDATE usuarios SET rol = 'barbero' WHERE id = ? AND rol = 'cliente'", [usuario.id]);
             return { barberiaId: local, usuarioId: usuario.id, rol: 'barbero' };
         });
     }
