@@ -10,7 +10,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
-import { BadRequestException, ConflictException, ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 import { DisponibilidadService } from '../agenda/disponibilidad.service.js';
@@ -27,9 +27,6 @@ let ReservasService = class ReservasService {
         this.agenda = agenda;
     }
     async listarPropias(cliente) {
-        if (cliente.rol !== 'cliente') {
-            throw new ForbiddenException('Solo un cliente puede consultar sus reservas.');
-        }
         return this.db.query(`
       SELECT r.id, r.barbero_id AS barberoId, r.cliente_id AS clienteId,
              CONCAT(b.nombre, ' ', b.apellido) AS barbero,
@@ -42,9 +39,6 @@ let ReservasService = class ReservasService {
     `, [cliente.id]);
     }
     async cancelar(cliente, id) {
-        if (cliente.rol !== 'cliente') {
-            throw new ForbiddenException('Solo un cliente puede cancelar sus reservas.');
-        }
         if (!/^[1-9]\d*$/.test(id) || Number(id) > 4294967295) {
             throw new BadRequestException('Identificador de reserva inválido.');
         }
@@ -67,9 +61,6 @@ let ReservasService = class ReservasService {
         });
     }
     async confirmar(cliente, datos) {
-        if (cliente.rol !== 'cliente') {
-            throw new ForbiddenException('Solo un cliente puede reservar.');
-        }
         if (!datos || typeof datos !== 'object' || !('barberoId' in datos) || !('fecha' in datos) || !('inicio' in datos)
             || typeof datos.barberoId !== 'number' || !Number.isInteger(datos.barberoId)
             || datos.barberoId < 1 || datos.barberoId > 4294967295

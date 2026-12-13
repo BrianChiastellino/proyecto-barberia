@@ -15,6 +15,8 @@ import { CrearInvitaciones1797000000000 } from './migrations/1797000000000-Crear
 
 import { CrearJornadasLocal1797100000000 } from './migrations/1797100000000-CrearJornadasLocal.js';
 
+import { PromoverBarberosExistentes1797200000000 } from './migrations/1797200000000-PromoverBarberosExistentes.js';
+
 // La CLI usa las mismas credenciales que el backend.
 export default new DataSource( {
     type: 'mysql',
@@ -27,5 +29,6 @@ export default new DataSource( {
     synchronize: false,
     migrations: [ CrearTablaUsuarios1796560876354, CrearTablaSesiones1796567000000, CrearHorariosBarberos1796568000000, CrearReservas1796568000001,
         CrearBarberias1796600000000,
-        CrearMiembrosBarberia1796600000001, CrearInvitaciones1797000000000, CrearJornadasLocal1797100000000 ],
+        CrearMiembrosBarberia1796600000001, CrearInvitaciones1797000000000, CrearJornadasLocal1797100000000,
+        PromoverBarberosExistentes1797200000000 ],
 } );

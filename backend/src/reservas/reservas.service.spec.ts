@@ -20,10 +20,10 @@ function preparar() {
 
 describe('Confirmación de reservas', () => {
 
-  it('bloquea el barbero y usa la misma transacción para consultar e insertar', async () => {
+  it.each(['cliente', 'barbero'] as const)('permite a %s reservar con su propia cuenta', async rol => {
     const { servicio, consultar, manager, query } = preparar();
 
-    const reserva = await servicio.confirmar(cliente, { ...datos, clienteId: 999 });
+    const reserva = await servicio.confirmar({ ...cliente, rol }, { ...datos, clienteId: 999 });
 
     expect(query.mock.calls[0][0]).toContain('FOR UPDATE');
     expect(consultar).toHaveBeenCalledWith('4', datos.fecha, manager);
@@ -40,11 +40,10 @@ describe('Confirmación de reservas', () => {
     expect(query).toHaveBeenCalledTimes(1);
   });
 
-  it('rechaza horarios mal formados y cuentas de barbero antes de la transacción', async () => {
+  it('rechaza horarios mal formados antes de la transacción', async () => {
     const { servicio, transaction } = preparar();
 
     await expect(servicio.confirmar(cliente, { ...datos, inicio: '24:00' })).rejects.toMatchObject({ status: 400 });
-    await expect(servicio.confirmar({ ...cliente, rol: 'barbero' }, datos)).rejects.toMatchObject({ status: 403 });
     expect(transaction).not.toHaveBeenCalled();
   });
 });

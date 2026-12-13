@@ -89,6 +89,11 @@ export class EquipoService {
         [local, usuario.id],
       );
 
+      await manager.query(
+        "UPDATE usuarios SET rol = 'barbero' WHERE id = ? AND rol = 'cliente'",
+        [usuario.id],
+      );
+
       return { barberiaId: local, usuarioId: usuario.id, rol: 'barbero' };
     });
   }

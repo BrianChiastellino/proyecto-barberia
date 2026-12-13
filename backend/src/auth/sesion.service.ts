@@ -70,9 +70,7 @@ export class SesionService {
       WHERE m.usuario_id = ? ORDER BY b.slug
     `, [cuenta.id]);
 
-    const esBarbero = barberias.some( local => local.rol === 'barbero' );
-
-    return { rol: esBarbero ? 'barbero' : cuenta.rol, barberias };
+    return { rol: cuenta.rol, barberias };
   }
 
   async miPerfil(autorizacion?: string) {

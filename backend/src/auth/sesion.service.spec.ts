@@ -25,7 +25,7 @@ describe('Sesiones', () => {
     const { servicio, query } = preparar();
     const perfil = { id: 7, nombre: 'Ana', apellido: 'Gil', email: 'ana@example.com', rol: 'cliente' };
 
-    query.mockResolvedValueOnce([{ id: 7, rol: 'cliente', activo: 1, password_hash: hash }])
+    query.mockResolvedValueOnce([{ id: 7, rol: 'barbero', activo: 1, password_hash: hash }])
       .mockResolvedValueOnce([{ slug: 'la-esquina', rol: 'barbero' }])
       .mockResolvedValueOnce({}).mockResolvedValueOnce([perfil]);
 
