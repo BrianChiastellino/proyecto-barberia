@@ -11,6 +11,7 @@ export interface ReservaPropia {
   barberoId: number;
   clienteId: number;
   barbero: string;
+  barberiaId: number | null;
   fecha: string;
   inicio: string;
   fin: string;
@@ -33,7 +34,7 @@ export class ReservasService {
 
   async listarPropias(cliente: Perfil) {
     return this.db.query<ReservaPropia[]>(`
-      SELECT r.id, r.barbero_id AS barberoId, r.cliente_id AS clienteId,
+      SELECT r.id, r.barberia_id AS barberiaId, r.barbero_id AS barberoId, r.cliente_id AS clienteId,
              CONCAT(b.nombre, ' ', b.apellido) AS barbero,
              DATE_FORMAT(r.fecha, '%Y-%m-%d') AS fecha,
              TIME_FORMAT(SEC_TO_TIME(r.inicio_min * 60), '%H:%i') AS inicio,
@@ -72,7 +73,7 @@ export class ReservasService {
     });
   }
 
-  async confirmar(cliente: Perfil, datos: unknown) {
+  async confirmar(cliente: Perfil, datos: unknown, slug?: string) {
     if (!datos || typeof datos !== 'object' || !('barberoId' in datos) || !('fecha' in datos) || !('inicio' in datos)
       || typeof datos.barberoId !== 'number' || !Number.isInteger(datos.barberoId)
       || datos.barberoId < 1 || datos.barberoId > 4294967295
@@ -94,19 +95,33 @@ export class ReservasService {
         throw new NotFoundException('Barbero no disponible.');
       }
 
-      const disponibilidad = await this.agenda.consultar(String(barberoId), fecha, manager);
+      const disponibilidad = await this.agenda.consultar( String(barberoId), fecha, manager, slug );
       const turno = disponibilidad.turnos.find(bloque => bloque.inicio === inicio);
 
       if (!turno) {
         throw new ConflictException('El turno ya no está disponible.');
       }
 
+      let barberiaId: number | null = null;
+
+      if (slug !== undefined) {
+        const [local] = await manager.query<{ id: number }[]>(
+          'SELECT id FROM barberias WHERE slug = ?', [slug.toLowerCase()],
+        );
+
+        if (!local) {
+          throw new NotFoundException('Barbería no encontrada.');
+        }
+
+        barberiaId = local.id;
+      }
+
       const resultado = await manager.query(
-        'INSERT INTO reservas (barbero_id, cliente_id, fecha, inicio_min, fin_min) VALUES (?, ?, ?, ?, ?)',
-        [barberoId, cliente.id, fecha, minutos(inicio), minutos(turno.fin)],
+        'INSERT INTO reservas (barbero_id, cliente_id, fecha, inicio_min, fin_min, barberia_id) VALUES (?, ?, ?, ?, ?, ?)',
+        [barberoId, cliente.id, fecha, minutos(inicio), minutos(turno.fin), barberiaId],
       );
 
-      return { id: resultado.insertId as number, barberoId, clienteId: cliente.id, fecha, ...turno, estado: 'confirmada' };
+      return { ...(barberiaId === null ? {} : { barberiaId }), id: resultado.insertId as number, barberoId, clienteId: cliente.id, fecha, ...turno, estado: 'confirmada' };
     });
   }
 }

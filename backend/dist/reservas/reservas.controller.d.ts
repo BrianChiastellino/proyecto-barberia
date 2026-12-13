@@ -9,6 +9,16 @@ export declare class ReservasController {
         id: number;
         estado: string;
     }>;
+    confirmarEnLocal(slug: string, autorizacion: string | undefined, datos: unknown): Promise<{
+        estado: string;
+        inicio: string;
+        fin: string;
+        id: number;
+        barberoId: number;
+        clienteId: number;
+        fecha: string;
+        barberiaId?: number | undefined;
+    }>;
     confirmar(autorizacion: string | undefined, datos: unknown): Promise<{
         estado: string;
         inicio: string;
@@ -17,5 +27,6 @@ export declare class ReservasController {
         barberoId: number;
         clienteId: number;
         fecha: string;
+        barberiaId?: number | undefined;
     }>;
 }
