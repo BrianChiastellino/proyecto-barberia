@@ -9,9 +9,13 @@ export interface Cita {
 export declare class AgendaService {
     private readonly db;
     constructor(db: DataSource);
-    consultar(barbero: Perfil, fecha?: unknown): Promise<{
+    consultar(barbero: Perfil, fecha?: unknown, slug?: string): Promise<{
         barberoId: number;
         fecha: string;
         citas: Cita[];
+        barberia?: {
+            id: number;
+            slug: string;
+        } | undefined;
     }>;
 }
