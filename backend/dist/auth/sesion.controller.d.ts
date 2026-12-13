@@ -9,6 +9,7 @@ export declare class SesionController {
         token_type: string;
         expires_in: number;
     }>;
+    cerrar(token?: string): Promise<void>;
     perfil(autorizacion?: string): Promise<{
         rol: "cliente" | "barbero";
         barberias: import("./sesion.service.js").Membresia[];

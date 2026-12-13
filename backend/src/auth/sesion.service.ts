@@ -73,6 +73,12 @@ export class SesionService {
     return { rol: cuenta.rol, barberias };
   }
 
+  async cerrar(autorizacion?: string) {
+    const token = /^Bearer ([a-f0-9]{64})$/i.exec(autorizacion ?? '')?.[1];
+
+    if (token) await this.db.query('DELETE FROM sesiones WHERE token_hash = ?', [resumirToken(token)]);
+  }
+
   async miPerfil(autorizacion?: string) {
     const cuenta = await this.perfil( autorizacion );
     const roles = await this.rolesVisibles( cuenta );

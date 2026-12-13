@@ -1,0 +1,21 @@
+meta {
+  name: Cerrar sesión
+  type: http
+  seq: 42
+}
+
+delete {
+  url: {{baseUrl}}/auth/sesion
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+tests {
+  test("Cerrar sesión", function () {
+    expect(res.getStatus()).to.equal(204);
+  });
+}

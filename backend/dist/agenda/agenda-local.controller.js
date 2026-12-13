@@ -10,7 +10,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
-import { Body, Controller, Get, Headers, Inject, Param, Put, Query } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Delete, Get, HttpCode, Headers, Inject, Param, Put, Query } from '@nestjs/common';
 import { SesionService } from '../auth/sesion.service.js';
 import { DisponibilidadService } from './disponibilidad.service.js';
 import { HorariosService } from './horarios.service.js';
@@ -25,7 +25,15 @@ let AgendaLocalController = class AgendaLocalController {
     }
     async guardar(token, slug, dia, datos) {
         const perfil = await this.sesiones.perfil(token);
+        if (datos === undefined)
+            throw new BadRequestException('Indicá la jornada.');
         return this.horarios.guardarEnLocal(slug, perfil, dia, datos);
+    }
+    async listar(slug, token) {
+        return this.horarios.listarEnLocal(slug, await this.sesiones.perfil(token));
+    }
+    async quitar(slug, dia, token) {
+        await this.horarios.guardarEnLocal(slug, await this.sesiones.perfil(token), dia, undefined);
     }
     consultar(slug, id, fecha) {
         return this.disponibilidad.consultarEnLocal(slug, id, fecha);
@@ -41,6 +49,24 @@ __decorate([
     __metadata("design:paramtypes", [Object, String, String, Object]),
     __metadata("design:returntype", Promise)
 ], AgendaLocalController.prototype, "guardar", null);
+__decorate([
+    Get('barberias/:slug/me/horarios'),
+    __param(0, Param('slug')),
+    __param(1, Headers('authorization')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, String]),
+    __metadata("design:returntype", Promise)
+], AgendaLocalController.prototype, "listar", null);
+__decorate([
+    Delete('barberias/:slug/me/horarios/:dia'),
+    HttpCode(204),
+    __param(0, Param('slug')),
+    __param(1, Param('dia')),
+    __param(2, Headers('authorization')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, String, String]),
+    __metadata("design:returntype", Promise)
+], AgendaLocalController.prototype, "quitar", null);
 __decorate([
     Get('b/:slug/barberos/:id/disponibilidad'),
     __param(0, Param('slug')),

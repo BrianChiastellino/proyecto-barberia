@@ -1,0 +1,21 @@
+meta {
+  name: Quitar jornada del local
+  type: http
+  seq: 41
+}
+
+delete {
+  url: {{baseUrl}}/barberias/{{slugBarberia}}/me/horarios/{{diaSemana}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+tests {
+  test("Quitar jornada del local", function () {
+    expect(res.getStatus()).to.equal(204);
+  });
+}

@@ -21,7 +21,7 @@ let AgendaService = class AgendaService {
         this.db = db;
     }
     async consultar(barbero, fecha = fechaYHoraLocal().slice(0, 10), slug) {
-        if (barbero.rol !== 'barbero') {
+        if (slug === undefined && barbero.rol !== 'barbero') {
             throw new ForbiddenException('Solo un barbero puede consultar su agenda.');
         }
         validarFecha(fecha);
@@ -30,7 +30,7 @@ let AgendaService = class AgendaService {
             [local] = await this.db.query(`
         SELECT b.id, b.slug FROM barberias b
         JOIN miembros_barberia m ON m.barberia_id = b.id
-        WHERE b.slug = ? AND m.usuario_id = ? AND m.rol = 'barbero'
+        WHERE b.slug = ? AND m.usuario_id = ?
       `, [slug.toLowerCase(), barbero.id]);
             if (!local) {
                 throw new ForbiddenException('Necesitás ser barbero de este local.');

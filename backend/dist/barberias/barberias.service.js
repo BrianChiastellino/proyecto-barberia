@@ -44,6 +44,9 @@ let BarberiasService = class BarberiasService {
             return { id, nombre, slug, enlace: '/b/' + slug, rol: 'propietario' };
         });
     }
+    directorio() {
+        return this.db.query('SELECT id, nombre, slug FROM barberias ORDER BY nombre, id');
+    }
     async ficha(slug) {
         const [barberia] = await this.db.query('SELECT id, nombre, slug FROM barberias WHERE slug = ?', [slug.toLowerCase()]);
         if (!barberia) {
@@ -56,7 +59,9 @@ let BarberiasService = class BarberiasService {
         return this.db.query(`SELECT u.id, u.nombre, u.apellido
        FROM miembros_barberia m
        JOIN usuarios u ON u.id = m.usuario_id
-       WHERE m.barberia_id = ? AND m.rol = 'barbero' AND u.activo = 1
+       WHERE m.barberia_id = ? AND u.activo = 1
+         AND (m.rol = 'barbero' OR EXISTS (SELECT 1 FROM horarios_barberia h
+           WHERE h.barberia_id = m.barberia_id AND h.barbero_id = u.id))
        ORDER BY u.apellido, u.nombre, u.id`, [local.id]);
     }
 };

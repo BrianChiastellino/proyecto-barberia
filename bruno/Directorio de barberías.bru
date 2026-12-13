@@ -1,0 +1,18 @@
+meta {
+  name: Directorio de barberías
+  type: http
+  seq: 39
+}
+
+get {
+  url: {{baseUrl}}/b
+  body: none
+  auth: none
+}
+
+tests {
+  test("Directorio de barberías", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody()).to.be.an("array");
+  });
+}

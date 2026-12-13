@@ -30,6 +30,7 @@
           },
           "configurations": {
             "production": {
+              "baseHref": "/app/",
               "budgets": [
                 {
                   "type": "initial",
@@ -54,6 +55,7 @@
         },
         "serve": {
           "builder": "@angular/build:dev-server",
+          "options": { "proxyConfig": "proxy.conf.cjs" },
           "configurations": {
             "production": {
               "buildTarget": "frontend:build:production"

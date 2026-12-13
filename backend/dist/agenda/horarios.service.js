@@ -25,19 +25,33 @@ let HorariosService = class HorariosService {
     constructor(db) {
         this.db = db;
     }
+    async listarEnLocal(slug, perfil) {
+        const [miembro] = await this.db.query(`
+      SELECT b.id FROM barberias b JOIN miembros_barberia m ON m.barberia_id = b.id
+      WHERE b.slug = ? AND m.usuario_id = ?
+    `, [slug, perfil.id]);
+        if (!miembro)
+            throw new ForbiddenException('Necesitás pertenecer al local.');
+        return this.db.query(`
+      SELECT dia_semana AS dia, TIME_FORMAT(SEC_TO_TIME(inicio_min * 60), '%H:%i') AS inicio,
+             TIME_FORMAT(SEC_TO_TIME(fin_min * 60), '%H:%i') AS fin, duracion_min AS duracion
+      FROM horarios_barberia WHERE barberia_id = ? AND barbero_id = ? ORDER BY dia_semana
+    `, [miembro.id, perfil.id]);
+    }
     async guardarEnLocal(slug, perfil, diaTexto, datos) {
         if (!/^[1-7]$/.test(diaTexto)) {
             throw new BadRequestException('El día debe estar entre 1 y 7.');
         }
-        const jornada = leerJornada(Number(diaTexto), datos);
-        const inicio = minutos(jornada.inicio);
-        const fin = minutos(jornada.fin);
+        const dia = Number(diaTexto);
+        const jornada = datos === undefined ? null : leerJornada(dia, datos);
+        const inicio = jornada && minutos(jornada.inicio);
+        const fin = jornada && minutos(jornada.fin);
         return this.db.transaction('READ COMMITTED', async (manager) => {
             await manager.query('SELECT id FROM usuarios WHERE id = ? FOR UPDATE', [perfil.id]);
             const [miembro] = await manager.query(`
         SELECT m.barberia_id AS localId FROM miembros_barberia m
         JOIN barberias b ON b.id = m.barberia_id
-        WHERE b.slug = ? AND m.usuario_id = ? AND m.rol = 'barbero'
+        WHERE b.slug = ? AND m.usuario_id = ?
       `, [slug.toLowerCase(), perfil.id]);
             if (!miembro) {
                 throw new ForbiddenException('Necesitás ser barbero de este local.');
@@ -47,10 +61,14 @@ let HorariosService = class HorariosService {
         SELECT id FROM reservas WHERE barberia_id = ? AND barbero_id = ?
           AND estado = 'confirmada' AND WEEKDAY(fecha) + 1 = ?
           AND (fecha > ? OR (fecha = ? AND fin_min > ?))
-          AND (inicio_min < ? OR fin_min > ?) LIMIT 1
-      `, [miembro.localId, perfil.id, jornada.dia, hoy, hoy, minutos(hora), inicio, fin]);
+          AND (? IS NULL OR inicio_min < ? OR fin_min > ?) LIMIT 1
+      `, [miembro.localId, perfil.id, dia, hoy, hoy, minutos(hora), inicio, inicio, fin]);
             if (citas.length) {
                 throw new ConflictException('El cambio dejaría una cita confirmada fuera de la jornada.');
+            }
+            if (!jornada) {
+                await manager.query('DELETE FROM horarios_barberia WHERE barberia_id = ? AND barbero_id = ? AND dia_semana = ?', [miembro.localId, perfil.id, dia]);
+                return;
             }
             const ocupados = await manager.query(`
         SELECT 1 FROM horarios_barberia
@@ -65,6 +83,7 @@ let HorariosService = class HorariosService {
         VALUES (?, ?, ?, ?, ?, ?)
         ON DUPLICATE KEY UPDATE inicio_min = ?, fin_min = ?, duracion_min = ?
       `, [miembro.localId, perfil.id, jornada.dia, inicio, fin, jornada.duracion, inicio, fin, jornada.duracion]);
+            await manager.query("UPDATE usuarios SET rol = 'barbero' WHERE id = ? AND rol = 'cliente'", [perfil.id]);
             return { barberoId: perfil.id, ...jornada };
         });
     }

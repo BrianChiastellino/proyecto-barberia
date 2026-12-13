@@ -19,7 +19,7 @@ export class AgendaService {
   constructor(@InjectDataSource() private readonly db: DataSource) {}
 
   async consultar(barbero: Perfil, fecha: unknown = fechaYHoraLocal().slice(0, 10), slug?: string) {
-    if (barbero.rol !== 'barbero') {
+    if (slug === undefined && barbero.rol !== 'barbero') {
       throw new ForbiddenException('Solo un barbero puede consultar su agenda.');
     }
 
@@ -31,7 +31,7 @@ export class AgendaService {
       [local] = await this.db.query<{ id: number; slug: string }[]>(`
         SELECT b.id, b.slug FROM barberias b
         JOIN miembros_barberia m ON m.barberia_id = b.id
-        WHERE b.slug = ? AND m.usuario_id = ? AND m.rol = 'barbero'
+        WHERE b.slug = ? AND m.usuario_id = ?
       `, [slug.toLowerCase(), barbero.id]);
 
       if (!local) {

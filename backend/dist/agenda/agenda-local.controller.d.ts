@@ -12,7 +12,9 @@ export declare class AgendaLocalController {
         fin: string;
         duracion: number;
         barberoId: number;
-    }>;
+    } | undefined>;
+    listar(slug: string, token?: string): Promise<import("./jornada.js").Jornada[]>;
+    quitar(slug: string, dia: string, token?: string): Promise<void>;
     consultar(slug: string, id: string, fecha: unknown): Promise<{
         barberoId: number;
         fecha: string;

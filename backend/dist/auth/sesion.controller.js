@@ -10,7 +10,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
-import { Body, Controller, Get, Header, Headers, HttpCode, Inject, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Header, Headers, HttpCode, Inject, Post } from '@nestjs/common';
 import { SesionService } from './sesion.service.js';
 let SesionController = class SesionController {
     sesiones;
@@ -19,6 +19,9 @@ let SesionController = class SesionController {
     }
     iniciar(datos) {
         return this.sesiones.iniciar(datos);
+    }
+    cerrar(token) {
+        return this.sesiones.cerrar(token);
     }
     perfil(autorizacion) {
         return this.sesiones.miPerfil(autorizacion);
@@ -33,6 +36,14 @@ __decorate([
     __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", void 0)
 ], SesionController.prototype, "iniciar", null);
+__decorate([
+    Delete('sesion'),
+    HttpCode(204),
+    __param(0, Headers('authorization')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String]),
+    __metadata("design:returntype", void 0)
+], SesionController.prototype, "cerrar", null);
 __decorate([
     Get('me'),
     Header('Cache-Control', 'no-store'),

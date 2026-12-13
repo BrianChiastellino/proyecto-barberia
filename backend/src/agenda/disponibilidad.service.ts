@@ -48,7 +48,8 @@ export class DisponibilidadService {
       ? `FROM usuarios u
          LEFT JOIN horarios_barberos h ON h.barbero_id = u.id AND h.dia_semana = ?`
       : `FROM usuarios u
-         JOIN miembros_barberia m ON m.usuario_id = u.id AND m.rol = 'barbero'
+         JOIN miembros_barberia m ON m.usuario_id = u.id AND (m.rol = 'barbero' OR EXISTS
+           (SELECT 1 FROM horarios_barberia j WHERE j.barberia_id = m.barberia_id AND j.barbero_id = u.id))
          JOIN barberias b ON b.id = m.barberia_id AND b.slug = ?
          LEFT JOIN horarios_barberia h ON h.barberia_id = b.id AND h.barbero_id = u.id AND h.dia_semana = ?`;
 

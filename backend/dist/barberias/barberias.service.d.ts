@@ -19,6 +19,7 @@ export declare class BarberiasService {
         enlace: string;
         rol: string;
     }>;
+    directorio(): Promise<FichaBarberia[]>;
     ficha(slug: string): Promise<FichaBarberia>;
     listarBarberos(slug: string): Promise<BarberoPublico[]>;
 }

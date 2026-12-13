@@ -46,6 +46,9 @@ let FichaController = class FichaController {
     constructor(barberias) {
         this.barberias = barberias;
     }
+    directorio() {
+        return this.barberias.directorio();
+    }
     ficha(slug) {
         return this.barberias.ficha(slug);
     }
@@ -53,6 +56,12 @@ let FichaController = class FichaController {
         return this.barberias.listarBarberos(slug);
     }
 };
+__decorate([
+    Get(),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", void 0)
+], FichaController.prototype, "directorio", null);
 __decorate([
     Get(':slug'),
     __param(0, Param('slug')),

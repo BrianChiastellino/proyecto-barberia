@@ -24,6 +24,11 @@ export class FichaController {
 
   constructor(@Inject(BarberiasService) private readonly barberias: BarberiasService) {}
 
+  @Get()
+  directorio() {
+    return this.barberias.directorio();
+  }
+
   @Get(':slug')
   ficha(@Param('slug') slug: string) {
     return this.barberias.ficha( slug );

@@ -1,0 +1,82 @@
+meta {
+  name: Recorrido completo de prueba
+  type: http
+  seq: 43
+}
+
+get {
+  url: {{baseUrl}}/b
+  body: none
+  auth: none
+}
+
+docs {
+  Ejecutar en una base de pruebas. Cada ejecución crea dos cuentas y una barbería,
+  confirma una reserva, verifica los permisos y cancela el turno.
+  Solo requiere la variable baseUrl.
+}
+
+tests {
+  const base = bru.getEnvVar("baseUrl");
+  const sufijo = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  const slug = "demo-" + sufijo;
+  const password = "Demo-" + sufijo + "-turnos";
+  const dia = new Date();
+  dia.setUTCDate(dia.getUTCDate() + 8);
+  const fecha = dia.toISOString().slice(0, 10);
+  const semana = dia.getUTCDay() || 7;
+
+  async function pedir(method, ruta, esperado, token, data) {
+    const headers = token ? { Authorization: "Bearer " + token } : {};
+    let respuesta;
+    try {
+      respuesta = await bru.sendRequest({ method, url: base + ruta, headers, data });
+    } catch (error) {
+      respuesta = error.response || error;
+    }
+    test(method + " " + ruta + " → " + esperado, () => {
+      expect(respuesta.status).to.equal(esperado);
+    });
+    if (respuesta.status !== esperado) throw new Error("Falló " + method + " " + ruta);
+    return respuesta.data;
+  }
+
+  async function cuenta(nombre) {
+    const email = nombre + "-" + sufijo + "@example.test";
+    const usuario = await pedir("POST", "/auth/registro", 201, null, { nombre, apellido: "Demo", email, password });
+    const sesion = await pedir("POST", "/auth/login", 200, null, { email, password });
+    return { id: usuario.id, token: sesion.access_token, email };
+  }
+
+  const titular = await cuenta("Titular");
+  const invitado = await cuenta("Invitado");
+  const local = await pedir("POST", "/barberias", 201, titular.token, { nombre: "Demo " + sufijo, slug });
+  const ruta = "/barberias/" + slug;
+  const invitacion = await pedir("POST", ruta + "/invitaciones", 201, titular.token, { email: invitado.email });
+  await pedir("POST", ruta + "/invitaciones/aceptar", 200, invitado.token, { codigo: invitacion.codigo });
+  const perfil = await pedir("GET", "/auth/me", 200, invitado.token);
+  test("La sesión refleja la promoción", () => expect(perfil.rol).to.equal("barbero"));
+  const horario = ruta + "/me/horarios/" + semana;
+  await pedir("PUT", horario, 200, invitado.token, { inicio: "10:00", fin: "12:00", duracion: 30 });
+  const disponibilidad = "/b/" + slug + "/barberos/" + invitado.id + "/disponibilidad?fecha=" + fecha;
+  const libres = await pedir("GET", disponibilidad, 200);
+  const inicio = libres.turnos[0].inicio;
+  const datos = { barberoId: invitado.id, fecha, inicio };
+  const reserva = await pedir("POST", "/b/" + slug + "/reservas", 201, titular.token, datos);
+  test("La cita pertenece al cliente y al local", () => {
+    expect(reserva.clienteId).to.equal(titular.id);
+    expect(reserva.barberiaId).to.equal(local.id);
+  });
+  await pedir("POST", "/b/" + slug + "/reservas", 409, titular.token, datos);
+  const agenda = await pedir("GET", ruta + "/me/agenda?fecha=" + fecha, 200, invitado.token);
+  test("La cita figura en la agenda", () => expect(agenda.citas.map(c => c.reservaId)).to.include(reserva.id));
+  await pedir("DELETE", horario, 409, invitado.token);
+  const cancelar = "/reservas/" + reserva.id + "/cancelar";
+  await pedir("PATCH", cancelar, 404, invitado.token);
+  await pedir("PATCH", cancelar, 200, titular.token);
+  const liberados = await pedir("GET", disponibilidad, 200);
+  test("Cancelar libera el turno", () => expect(liberados.turnos.map(t => t.inicio)).to.include(inicio));
+  await pedir("DELETE", horario, 204, invitado.token);
+  await pedir("DELETE", "/auth/sesion", 204, invitado.token);
+  await pedir("GET", "/auth/me", 401, invitado.token);
+}

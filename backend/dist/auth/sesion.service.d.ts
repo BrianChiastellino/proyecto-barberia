@@ -21,6 +21,7 @@ export declare class SesionService {
         expires_in: number;
     }>;
     private rolesVisibles;
+    cerrar(autorizacion?: string): Promise<void>;
     miPerfil(autorizacion?: string): Promise<{
         rol: "cliente" | "barbero";
         barberias: Membresia[];

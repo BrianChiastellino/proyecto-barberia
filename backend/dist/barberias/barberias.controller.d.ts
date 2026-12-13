@@ -15,6 +15,7 @@ export declare class BarberiasController {
 export declare class FichaController {
     private readonly barberias;
     constructor(barberias: BarberiasService);
+    directorio(): Promise<import("./barberias.service.js").FichaBarberia[]>;
     ficha(slug: string): Promise<import("./barberias.service.js").FichaBarberia>;
     listarBarberos(slug: string): Promise<import("./barberias.service.js").BarberoPublico[]>;
 }
