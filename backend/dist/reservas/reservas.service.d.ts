@@ -6,6 +6,7 @@ export interface ReservaPropia {
     barberoId: number;
     clienteId: number;
     barbero: string;
+    barberiaId: number | null;
     fecha: string;
     inicio: string;
     fin: string;
@@ -20,7 +21,7 @@ export declare class ReservasService {
         id: number;
         estado: string;
     }>;
-    confirmar(cliente: Perfil, datos: unknown): Promise<{
+    confirmar(cliente: Perfil, datos: unknown, slug?: string): Promise<{
         estado: string;
         inicio: string;
         fin: string;
@@ -28,5 +29,6 @@ export declare class ReservasService {
         barberoId: number;
         clienteId: number;
         fecha: string;
+        barberiaId?: number | undefined;
     }>;
 }

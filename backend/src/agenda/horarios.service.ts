@@ -40,6 +40,18 @@ export class HorariosService {
         throw new ForbiddenException('Necesitás ser barbero de este local.');
       }
 
+      const [hoy, hora] = fechaYHoraLocal().split(' ');
+      const citas = await manager.query(`
+        SELECT id FROM reservas WHERE barberia_id = ? AND barbero_id = ?
+          AND estado = 'confirmada' AND WEEKDAY(fecha) + 1 = ?
+          AND (fecha > ? OR (fecha = ? AND fin_min > ?))
+          AND (inicio_min < ? OR fin_min > ?) LIMIT 1
+      `, [miembro.localId, perfil.id, jornada.dia, hoy, hoy, minutos(hora), inicio, fin]);
+
+      if (citas.length) {
+        throw new ConflictException('El cambio dejaría una cita confirmada fuera de la jornada.');
+      }
+
       const ocupados = await manager.query(`
         SELECT 1 FROM horarios_barberia
         WHERE barbero_id = ? AND dia_semana = ? AND barberia_id <> ?
@@ -89,7 +101,7 @@ export class HorariosService {
       const [hoy, hora] = fechaYHoraLocal().split(' ');
       const conflicto = await manager.query(`
         SELECT id FROM reservas
-        WHERE barbero_id = ? AND estado = 'confirmada' AND WEEKDAY(fecha) + 1 = ?
+        WHERE barberia_id IS NULL AND barbero_id = ? AND estado = 'confirmada' AND WEEKDAY(fecha) + 1 = ?
           AND (fecha > ? OR (fecha = ? AND fin_min > ?))
           AND (? IS NULL OR inicio_min < ? OR fin_min > ?)
         LIMIT 1

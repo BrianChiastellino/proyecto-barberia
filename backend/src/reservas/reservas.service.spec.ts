@@ -26,8 +26,8 @@ describe('Confirmación de reservas', () => {
     const reserva = await servicio.confirmar({ ...cliente, rol }, { ...datos, clienteId: 999 });
 
     expect(query.mock.calls[0][0]).toContain('FOR UPDATE');
-    expect(consultar).toHaveBeenCalledWith('4', datos.fecha, manager);
-    expect(query.mock.calls[1][1]).toEqual([4, cliente.id, datos.fecha, 630, 660]);
+    expect(consultar).toHaveBeenCalledWith('4', datos.fecha, manager, undefined);
+    expect(query.mock.calls[1][1]).toEqual([4, cliente.id, datos.fecha, 630, 660, null]);
     expect(reserva).toEqual({ ...datos, id: 12, clienteId: 8, fin: '11:00', estado: 'confirmada' });
   });
 

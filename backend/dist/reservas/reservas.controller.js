@@ -28,13 +28,17 @@ let ReservasController = class ReservasController {
         const cliente = await this.sesiones.perfil(autorizacion);
         return this.reservas.cancelar(cliente, id);
     }
+    async confirmarEnLocal(slug, autorizacion, datos) {
+        const cliente = await this.sesiones.perfil(autorizacion);
+        return this.reservas.confirmar(cliente, datos, slug);
+    }
     async confirmar(autorizacion, datos) {
         const cliente = await this.sesiones.perfil(autorizacion);
         return this.reservas.confirmar(cliente, datos);
     }
 };
 __decorate([
-    Get('mis'),
+    Get('reservas/mis'),
     Header('Cache-Control', 'no-store'),
     __param(0, Headers('authorization')),
     __metadata("design:type", Function),
@@ -42,7 +46,7 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], ReservasController.prototype, "listarPropias", null);
 __decorate([
-    Patch(':id/cancelar'),
+    Patch('reservas/:id/cancelar'),
     __param(0, Headers('authorization')),
     __param(1, Param('id')),
     __metadata("design:type", Function),
@@ -50,7 +54,16 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], ReservasController.prototype, "cancelar", null);
 __decorate([
-    Post(),
+    Post('b/:slug/reservas'),
+    __param(0, Param('slug')),
+    __param(1, Headers('authorization')),
+    __param(2, Body()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, Object, Object]),
+    __metadata("design:returntype", Promise)
+], ReservasController.prototype, "confirmarEnLocal", null);
+__decorate([
+    Post('reservas'),
     __param(0, Headers('authorization')),
     __param(1, Body()),
     __metadata("design:type", Function),
@@ -58,7 +71,7 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], ReservasController.prototype, "confirmar", null);
 ReservasController = __decorate([
-    Controller('reservas'),
+    Controller(),
     __param(0, Inject(SesionService)),
     __param(1, Inject(ReservasService)),
     __metadata("design:paramtypes", [SesionService,

@@ -1,0 +1,34 @@
+meta {
+  name: Confirmar reserva en la barbería
+  type: http
+  seq: 35
+}
+
+post {
+  url: {{baseUrl}}/b/{{slugBarberia}}/reservas
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "barberoId": {{barberoId}},
+    "fecha": "{{fecha}}",
+    "inicio": "{{inicio}}"
+  }
+}
+
+tests {
+  test("Confirma el turno elegido", function () {
+    expect(res.getStatus()).to.equal(201);
+    expect(res.getBody().barberiaId).to.be.a("number");
+    expect(res.getBody().estado).to.equal("confirmada");
+    expect(res.getBody().inicio).to.equal(bru.getEnvVar("inicio"));
+    expect(res.getBody().barberoId).to.equal(Number(bru.getEnvVar("barberoId")));
+    expect(res.getBody().fecha).to.equal(bru.getEnvVar("fecha"));
+  });
+}
